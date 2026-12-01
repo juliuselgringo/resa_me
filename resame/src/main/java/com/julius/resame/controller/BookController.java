@@ -1,7 +1,6 @@
 package com.julius.resame.controller;
 
 import com.julius.resame.service.BookService;
-import com.julius.resame.model.Book;
 import com.julius.resame.dto.BookRequest;
 import com.julius.resame.dto.BookResponse;
 import com.julius.resame.dto.BookUpdateRequest;
