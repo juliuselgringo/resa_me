@@ -5,6 +5,21 @@
 - **Frontend**: Angular + Tailwind CSS
 - **Base de données**: PostgreSQL
 
+## Vision produit
+- Application à destination d'**associations** : prêt de matériel et de salles (ex: sono, vidéoprojecteur, salle des fêtes).
+- Le **bénévole = ADMIN** gère tout : crée les comptes utilisateurs, gère le catalogue (Bookable/Group), valide les réservations.
+- L'**utilisateur = USER** est créé par un admin (**pas d'inscription publique**). Il peut demander une réservation, qui n'est valide qu'après approbation de l'admin.
+- Workflow d'une réservation : `PENDING` → `APPROVED` (admin) → `RETURNED` (admin) ; `PENDING` → `CANCELED` ; `PENDING`/`APPROVED` → `OVERDUE` (scheduler horaire).
+
+## Règles produit décidées
+1. **Une réservation = un seul Bookable** (avec une quantité). Pas de panier multi-items.
+2. **Annulation** d'une résa `PENDING` : propriétaire ou ADMIN uniquement (fix à faire dans `BookService.cancelBook`).
+3. **Pas de durée min/max, pas de limite de résas actives par user.** La seule contrainte est le stock : la quantité est décomptée **dès la création** (PENDING), donc une demande en attente bloque déjà le stock et apparaît indisponible. Durée choisie par l'utilisateur, validée par l'admin.
+4. **Disponibilité** : endpoint `GET /api/bookables/{id}/availability?from=&to=` retournant les intervalles des résas actives (PENDING/APPROVED/OVERDUE) ; le front Angular affiche un **calendrier visuel** des dispos par bookable.
+5. **Group = simple catégorie** (pas de restriction d'accès User↔Group).
+6. **Pas de notifications** (mail) en V1.
+7. **Pas de statut NO_SHOW** : si le matériel n'est pas retiré, l'admin passe la résa en RETURNED (libère le stock) ou laisse filer en OVERDUE.
+
 ## Modèle Logique de Données (MLD)
 
 ```
@@ -81,4 +96,22 @@ Suite à l'implémentation des DTO après les services, migration des services e
 | Fichier | Statut |
 |---|---|
 | `test/.../BookServiceTest.java` | ✅ migré (21 tests OK) |
-| `test/.../AppUserServiceTest.java` | ⬜ à migrer |
+| `test/.../AppUserServiceTest.java` | ✅ migré |
+
+### Controllers
+| Fichier | Statut |
+|---|---|
+| `controller/BookController.java` | ✅ migré |
+| `controller/AppUserController.java` | ⬜ à créer (création de compte réservée à l'ADMIN) |
+| `controller/BookableController.java` | ⬜ à créer |
+| `controller/GroupController.java` | ⬜ à créer |
+
+## Reste à faire (roadmap)
+1. `AppUserController` : `POST /api/users` (ADMIN only), `GET /api/users`, `GET /api/users/{id}`, `GET /api/users/email/{email}`, `PUT /api/users/{id}`, `DELETE /api/users/{id}`
+2. Bookable : DTO (`BookableRequest`/`BookableResponse`/`BookableUpdateRequest`) → `BookableService` → `BookableController` → tests. Endpoints : CRUD + `GET /api/bookables?groupId=&name=` (recherche) + `GET /api/bookables/{id}/availability?from=&to=` (calendrier de dispo)
+3. Group : DTO → `GroupService` → `GroupController` → tests
+4. Sécurité : chaîne de filtres Spring Security + JWT dans `SecurityConfig` (aujourd'hui seul le bean `PasswordEncoder` existe) pour que `@AuthenticationPrincipal` fonctionne
+5. `@ControllerAdvice` global pour traduire `IllegalArgumentException` en codes HTTP (400/403/404)
+6. Fix sécurité : `BookService.cancelBook` ne vérifie pas que le demandeur est le propriétaire ou ADMIN (règle produit n°2)
+7. Front Angular + Tailwind : calendrier de disponibilité par bookable (consomme l'endpoint availability)
+8. README (règles produit + commandes)
