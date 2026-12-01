@@ -116,21 +116,31 @@ public class AppUserServiceTest {
     public void testUpdateUser_ShouldSucceedIfAccessValid() {
         // Arrange
         Long userId = 1L;
-        AppUser targetUser = new AppUser();
-        targetUser.setUserId(1L);  // ← Même ID
+
+        AppUser existingUser = new AppUser();
+        existingUser.setUserId(1L);
+        existingUser.setEmail("user@test.com");
+
         AppUser currentUser = new AppUser();
         currentUser.setUserId(1L);  // ← Même user
         currentUser.setRole(AppUser.Role.USER);
 
-        // Mock le repository pour éviter les appels réels
-        when(appUserRepository.save(targetUser)).thenReturn(targetUser);
+        AppUserUpdateRequest updateRequest = new AppUserUpdateRequest();
+        updateRequest.setEmail("updated@test.com");
+
+        // Mock le repository
+        when(appUserRepository.findById(userId))
+            .thenReturn(Optional.of(existingUser));
+
+        when(appUserRepository.save(any(AppUser.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        AppUser result = appUserService.updateUser(userId, targetUser, currentUser);
+        AppUserResponse result = appUserService.updateUser(userId, updateRequest, currentUser);
 
         // Assert
-        assertEquals(targetUser, result);
-        verify(appUserRepository, times(1)).save(targetUser);
+        assertEquals("updated@test.com", result.getEmail());
+        verify(appUserRepository, times(1)).save(any(AppUser.class));
     }
 
     @Test 
