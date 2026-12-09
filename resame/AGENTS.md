@@ -80,9 +80,11 @@ com/julius/resame/
 
 Suite à l'implémentation des DTO après les services, migration des services et tests pour utiliser les DTO au lieu des entités directement.
 
-### DTO créés
-- `AppUserRequest`, `AppUserResponse`, `AppUserUpdateRequest`
-- `BookRequest`, `BookResponse`, `BookUpdateRequest`
+### DTO
+- `AppUserRequest`, `AppUserResponse`, `AppUserUpdateRequest` ✅
+- `BookRequest`, `BookResponse`, `BookUpdateRequest` ✅
+- `BookableRequest`, `BookableResponse`, `BookableUpdateRequest` ✅
+- `GroupRequest`, `GroupResponse`, `GroupUpdateRequest` ✅
 
 ### Services
 | Fichier | Statut |
@@ -102,7 +104,7 @@ Suite à l'implémentation des DTO après les services, migration des services e
 | Fichier | Statut |
 |---|---|
 | `controller/BookController.java` | ✅ migré |
-| `controller/AppUserController.java` | ⬜ à créer (création de compte réservée à l'ADMIN) |
+| `controller/AppUserController.java` | ✅ |
 | `controller/BookableController.java` | ⬜ à créer |
 | `controller/GroupController.java` | ⬜ à créer |
 

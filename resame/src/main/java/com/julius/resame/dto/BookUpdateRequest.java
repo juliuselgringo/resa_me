@@ -11,11 +11,11 @@ import java.time.LocalDateTime;
 @Getter 
 @Setter 
 public class BookUpdateRequest {
-    @NotNull private LocalDateTime startDate;   // optionnel
-    @NotNull private LocalDateTime endDate;     // optionnel
+    @NotNull private LocalDateTime startDate;
+    @NotNull private LocalDateTime endDate;
 
     @NotNull
     @Min(value = 1, message = "La quantité réservée doit être au moins 1")
-    private Integer quantityBooked;    // optionnel
+    private Integer quantityBooked;
 
 }
