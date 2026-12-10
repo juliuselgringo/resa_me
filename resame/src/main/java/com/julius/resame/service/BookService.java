@@ -25,9 +25,13 @@ import java.util.List;
 public class BookService {
     private final BookRepository bookRepository;
     private final BookableRepository bookableRepository;
-    /*
-    * CREATE BOOK
-    */
+    
+    /**
+     * CREATE BOOK
+     * @param bookRequest
+     * @param currentUser 
+     * @return
+     */
     @Transactional
     public BookResponse createBook(BookRequest bookRequest, AppUser currentUser) {
         // Convertir BookRequest en Book
@@ -56,7 +60,7 @@ public class BookService {
         book.setStatus(Book.Status.PENDING);
 
         // sauvegarder la réservation
-        bookRepository.save(book);
+        book = bookRepository.save(book);
 
         return new BookResponse(book);
     }
